@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>브레인 부스트 - 기억력 테스트 게임</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg-pattern" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- 상단 공통 헤더 -->
+    <header class="top-bar">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">🧠</span>
+        <span class="brand-title">기억력 테스트</span>
+      </div>
+
+      <div class="top-actions">
+        <button type="button" id="btn-rules" class="btn-pill btn-outline">
+          <span aria-hidden="true">📖</span>
+          <span>게임 규칙</span>
+        </button>
+        <button type="button" id="btn-bgm" class="btn-pill btn-outline" aria-pressed="true">
+          <span id="bgm-icon" aria-hidden="true">🔊</span>
+          <span id="bgm-label">BGM 켜짐</span>
+        </button>
+        <button type="button" id="btn-home" class="btn-pill btn-ghost hidden" title="처음 화면으로">
+          <span aria-hidden="true">🏠</span>
+          <span class="hide-xs">처음으로</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 1. 시작 화면 -->
+    <main id="screen-start" class="screen screen-start">
+      <section class="hero-card">
+        <div class="hero-badge">BRAIN TRAINING · 8 STAGES</div>
+        <h1 class="hero-title">반짝이는 기억력 테스트</h1>
+        <p class="hero-subtitle">
+          1~6단계 <strong>그림 짝 맞추기</strong>부터 7~8단계 <strong>사칙연산 암기 퀴즈</strong>까지!<br />
+          총 8개 스테이지에 도전해 나의 집중력과 기억력을 확인해보세요.
+        </p>
+
+        <div class="stage-preview-grid">
+          <div class="preview-box preview-blue">
+            <div class="preview-tag">STAGE 1 ~ 6</div>
+            <div class="preview-name">🔢 숫자 카드 짝 맞추기</div>
+            <p class="preview-desc">5초 동안 6쌍의 그림을 기억하고, 숫자 카드(1~12) 뒤에서 짝을 찾아요.</p>
+          </div>
+          <div class="preview-box preview-red">
+            <div class="preview-tag">STAGE 7 ~ 8</div>
+            <div class="preview-name">🔤 알파벳 사칙연산 퀴즈</div>
+            <p class="preview-desc">10초 동안 숫자와 연산기호를 암기하고, 3장의 카드로 목표 숫자를 만들어요.</p>
+          </div>
+        </div>
+
+        <div class="hero-actions">
+          <button type="button" id="btn-start" class="btn-primary btn-lg">
+            <span>게임 시작하기</span>
+            <span aria-hidden="true">▶</span>
+          </button>
+          <button type="button" id="btn-start-rules" class="btn-secondary btn-lg">
+            <span>게임 규칙 보기</span>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- 2. 게임 화면 -->
+    <main id="screen-game" class="screen screen-game hidden">
+      <!-- 게임 상태 HUD -->
+      <section class="hud-panel" aria-label="게임 진행 정보">
+        <div class="hud-row-top">
+          <div class="hud-badges">
+            <span id="hud-stage" class="badge badge-stage">Stage 1 / 8</span>
+            <span id="hud-theme" class="badge badge-theme">과일</span>
+          </div>
+          <div class="hud-stats">
+            <span id="hud-progress" class="stat-pill">남은 쌍: 6</span>
+            <span id="hud-timer" class="stat-pill stat-time">⏱ 00:00</span>
+          </div>
+        </div>
+
+        <!-- 안내 배너 / 암기 카운트다운 / 사칙연산 목표 수식 -->
+        <div id="hud-banner" class="hud-banner">
+          <div id="memorize-bar" class="memorize-bar hidden">
+            <span class="memorize-text">👀 카드 위치를 기억하세요!</span>
+            <span id="memorize-seconds" class="memorize-count">5초</span>
+            <div class="memorize-track">
+              <div id="memorize-fill" class="memorize-fill"></div>
+            </div>
+          </div>
+
+          <div id="match-instruction" class="match-instruction hidden">
+            <span id="match-status-text">같은 그림의 카드 2장을 찾아보세요!</span>
+          </div>
+
+          <div id="math-panel" class="math-panel hidden">
+            <div class="math-header">
+              <span id="math-question-num" class="math-q-badge">문제 1 / 10</span>
+              <span class="math-hint">[숫자] → [연산기호] → [숫자] 순서로 선택하세요</span>
+            </div>
+            <div class="math-equation">
+              <span id="slot-0" class="eq-slot">?</span>
+              <span id="slot-1" class="eq-slot eq-slot-op">?</span>
+              <span id="slot-2" class="eq-slot">?</span>
+              <span class="eq-equals">=</span>
+              <span id="math-target" class="eq-target">0</span>
+            </div>
+            <div id="math-feedback" class="math-feedback" aria-live="polite"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4x3 카드 그리드 -->
+      <section class="board-wrap" aria-label="카드 보드">
+        <div id="card-grid" class="card-grid"></div>
+      </section>
+    </main>
+
+    <!-- 3. 스테이지 클리어 오버레이 -->
+    <div id="overlay-clear" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="clear-title">
+      <div class="modal-card modal-clear">
+        <div class="clear-emoji" aria-hidden="true">🎉</div>
+        <h2 id="clear-title" class="modal-title">Stage 1 클리어!</h2>
+        <p id="clear-desc" class="modal-subtitle">모든 그림 짝을 멋지게 찾았어요.</p>
+        <div id="clear-next-info" class="clear-next-info"></div>
+        <button type="button" id="btn-next-stage" class="btn-primary btn-lg">
+          다음 스테이지로 ▶
+        </button>
+      </div>
+    </div>
+
+    <!-- 4. 최종 완료 축하 모달 -->
+    <div id="overlay-victory" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="victory-title">
+      <div class="modal-card modal-victory">
+        <div class="victory-trophy" aria-hidden="true">🏆</div>
+        <div class="hero-badge">ALL 8 STAGES CLEAR!</div>
+        <h2 id="victory-title" class="modal-title">모든 스테이지를 정복했어요!</h2>
+        <p class="modal-subtitle">
+          놀라운 집중력과 기억력이에요!<br />
+          그림 짝 맞추기와 사칙연산 퀴즈를 모두 완료했습니다.
+        </p>
+
+        <div class="victory-stats">
+          <div class="v-stat-box">
+            <span class="v-stat-label">총 플레이 시간</span>
+            <strong id="victory-time" class="v-stat-value">00:00</strong>
+          </div>
+          <div class="v-stat-box">
+            <span class="v-stat-label">총 시도 횟수</span>
+            <strong id="victory-attempts" class="v-stat-value">0회</strong>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" id="btn-play-again" class="btn-primary btn-lg">
+            다시 하기 ↻
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. 게임 규칙 모달 -->
+    <div id="overlay-rules" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="rules-title">
+      <div class="modal-card modal-rules">
+        <div class="modal-header">
+          <h2 id="rules-title" class="modal-title">📖 게임 규칙 안내</h2>
+          <button type="button" id="btn-close-rules" class="btn-icon-close" aria-label="규칙 창 닫기">✕</button>
+        </div>
+
+        <div class="rules-body">
+          <div class="rule-section rule-blue">
+            <h3>1. 스테이지 1 ~ 6 : 그림 짝 맞추기 (숫자 카드)</h3>
+            <ul>
+              <li>총 12장의 카드(4×3)에 6쌍의 그림이 무작위로 배치됩니다.</li>
+              <li>시작 시 <strong>5초 동안</strong> 모든 그림이 공개됩니다. 위치를 잘 기억하세요!</li>
+              <li>5초 후 카드가 <strong>파란색 숫자 면(1~12)</strong>으로 뒤집힙니다.</li>
+              <li>같은 그림 2장을 찾으면 카드가 열린 상태로 유지되며, 6쌍을 모두 찾으면 다음 스테이지로 이동합니다.</li>
+              <li>스테이지 주제: 과일 → 세계 국기 → 과자·디저트 → 동물 → 탈것 → 자연·우주</li>
+            </ul>
+          </div>
+
+          <div class="rule-section rule-red">
+            <h3>2. 스테이지 7 ~ 8 : 사칙연산 기억력 퀴즈 (알파벳 카드)</h3>
+            <ul>
+              <li>12장의 카드에 <strong>서로 다른 숫자 8개(1~12)</strong>와 <strong>연산기호 4개(+, -, ×, ÷)</strong>가 배치됩니다.</li>
+              <li>시작 시 <strong>10초 동안</strong> 모든 카드가 공개된 뒤 <strong>빨간색 알파벳 면(A~L)</strong>으로 뒤집힙니다.</li>
+              <li>상단에 목표 숫자가 제시되며, 한 스테이지당 <strong>10문제</strong>를 풀어야 합니다.</li>
+              <li>카드를 반드시 <strong>[첫 번째 숫자] → [연산기호] → [두 번째 숫자]</strong> 순서로 3장 뒤집어 목표 숫자를 완성하세요.</li>
+              <li>정답을 맞히면 3장의 카드가 다시 알파벳 면으로 돌아가며 다음 문제로 넘어갑니다. (오답이나 순서 오류 시 카드는 다시 뒤집힙니다.)</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" id="btn-confirm-rules" class="btn-primary">확인했어요</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
